@@ -1,12 +1,17 @@
+import json
 from pathlib import Path
+from typing import Any
 
-from fastapi import APIRouter, HTTPException, Request, status
+from fastapi import APIRouter, HTTPException, Query, Request, status
+from fastapi.responses import FileResponse
 
 from app.models.schemas import AskRequest, AskResponse, HealthResponse, SourceItem
 from app.services.answer_generator import AnswerGenerator
 
 
 router = APIRouter()
+STATIC_INDEX = Path(__file__).resolve().parent.parent / "static" / "index.html"
+EXTRACTED_DIR = Path("data/extracted")
 
 
 def get_answer_generator(request: Request) -> AnswerGenerator:
@@ -30,6 +35,55 @@ def get_answer_generator(request: Request) -> AnswerGenerator:
             status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
             detail=f"LLM service configuration error: {exc}",
         ) from exc
+
+
+@router.get("/", include_in_schema=False)
+def serve_web_ui() -> FileResponse:
+    if not STATIC_INDEX.exists():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Web UI not found.")
+    return FileResponse(STATIC_INDEX)
+
+
+@router.get("/api/source-preview", include_in_schema=False)
+def get_source_preview(
+    type: str = Query(..., pattern="^(table|figure)$"),
+    label: str = Query(..., min_length=1),
+) -> dict[str, Any]:
+    target = label.strip().lower()
+    if type == "table":
+        tables_file = EXTRACTED_DIR / "extracted_tables.json"
+        if not tables_file.exists():
+            raise HTTPException(status_code=404, detail="Extracted tables file not found.")
+        tables = json.loads(tables_file.read_text(encoding="utf-8"))
+        for tbl in tables:
+            if str(tbl.get("table_number", "")).strip().lower() == target:
+                return {
+                    "type": "table",
+                    "label": tbl.get("table_number", ""),
+                    "caption": tbl.get("caption", ""),
+                    "section": tbl.get("section", ""),
+                    "page": tbl.get("page"),
+                    "headers": tbl.get("headers", []),
+                    "rows": tbl.get("rows", []),
+                }
+        raise HTTPException(status_code=404, detail=f"Table '{label}' not found.")
+
+    figures_file = EXTRACTED_DIR / "extracted_figures.json"
+    if not figures_file.exists():
+        raise HTTPException(status_code=404, detail="Extracted figures file not found.")
+    figures = json.loads(figures_file.read_text(encoding="utf-8"))
+    for fig in figures:
+        if str(fig.get("figure_number", "")).strip().lower() == target:
+            img_name = Path(str(fig.get("image_path", ""))).name
+            return {
+                "type": "figure",
+                "label": fig.get("figure_number", ""),
+                "caption": fig.get("caption", ""),
+                "section": fig.get("section", ""),
+                "page": fig.get("page"),
+                "image_url": f"/figures/{img_name}" if img_name else "",
+            }
+    raise HTTPException(status_code=404, detail=f"Figure '{label}' not found.")
 
 
 @router.get("/health", response_model=HealthResponse)

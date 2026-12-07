@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NidusLab PDF Chatbot | Machine Learning Essentials</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark light;
+      /* Dark: deep ink-teal, sea-glass accent, amber for citations */
+      --bg: #081014;
+      --surface: #0e171c;
+      --surface-elevated: #14222a;
+      --surface-hover: #1b2d37;
+      --text: #eaf3f1;
+      --muted: #8aa3a8;
+      --border: #1f333b;
+      --accent: #5fd6b8;
+      --accent-hover: #8be8d0;
+      --accent-ink: #04201a;
+      --accent-soft: rgba(95, 214, 184, 0.12);
+      --cite: #f0c474;
+      --cite-soft: rgba(240, 196, 116, 0.12);
+      --cite-border: rgba(240, 196, 116, 0.35);
+      --user-bg: linear-gradient(135deg, #2bb59a, #1c8f86);
+      --user-text: #04201a;
+      --ok-bg: rgba(95, 214, 184, 0.14);
+      --ok-text: #8be8d0;
+      --warn-bg: rgba(240, 196, 116, 0.14);
+      --warn-text: #f5d38f;
+      --error-bg: rgba(244, 114, 107, 0.14);
+      --error-text: #fca5a0;
+      --header-bg: rgba(8, 16, 20, 0.8);
+      --glow-a: rgba(95, 214, 184, 0.14);
+      --glow-b: rgba(240, 196, 116, 0.07);
+      --shadow: 0 18px 40px rgba(0, 0, 0, 0.28);
+      --radius: 18px;
+      --radius-sm: 10px;
+    }
+
+    @media (prefers-color-scheme: light) {
+      :root {
+        --bg: #eff5f3;
+        --surface: #ffffff;
+        --surface-elevated: #f3f8f6;
+        --surface-hover: #e4eeeb;
+        --text: #10262a;
+        --muted: #4f6a6e;
+        --border: #d3e1de;
+        --accent: #0f766e;
+        --accent-hover: #0b5f58;
+        --accent-ink: #ffffff;
+        --accent-soft: rgba(15, 118, 110, 0.09);
+        --cite: #8a5a0b;
+        --cite-soft: rgba(217, 154, 40, 0.14);
+        --cite-border: rgba(180, 120, 20, 0.35);
+        --user-bg: linear-gradient(135deg, #14877e, #0f766e);
+        --user-text: #ffffff;
+        --ok-bg: rgba(15, 118, 110, 0.12);
+        --ok-text: #0b5f58;
+        --warn-bg: rgba(217, 154, 40, 0.16);
+        --warn-text: #7a4d06;
+        --error-bg: rgba(220, 70, 60, 0.1);
+        --error-text: #9f1f17;
+        --header-bg: rgba(255, 255, 255, 0.82);
+        --glow-a: rgba(15, 118, 110, 0.11);
+        --glow-b: rgba(217, 154, 40, 0.08);
+        --shadow: 0 14px 32px rgba(16, 38, 42, 0.08);
+      }
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: Manrope, Inter, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.6;
+      background:
+        radial-gradient(900px 480px at 8% -8%, var(--glow-a), transparent 70%),
+        radial-gradient(700px 420px at 100% 0%, var(--glow-b), transparent 70%),
+        var(--bg);
+      background-attachment: fixed;
+      color: var(--text);
+      min-height: 100dvh;
+    }
+
+    .skip-link {
+      position: absolute; left: -9999px; top: 0;
+      padding: 0.75rem 1rem;
+      background: var(--accent); color: var(--accent-ink);
+      font-weight: 700; border-radius: 0 0 8px 0; z-index: 100;
+    }
+    .skip-link:focus { left: 0.5rem; top: 0.5rem; }
+
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--header-bg);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.9rem 1.25rem;
+    }
+
+    .header-inner {
+      max-width: 1360px; margin: 0 auto;
+      display: flex; flex-wrap: wrap; align-items: center;
+      justify-content: space-between; gap: 0.75rem;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.3rem; font-weight: 800; letter-spacing: -0.02em;
+      background: linear-gradient(90deg, var(--text) 0%, var(--accent) 100%);
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent; color: transparent;
+    }
+
+    .brand p { margin: 0.1rem 0 0; font-size: 0.82rem; color: var(--muted); }
+
+    .header-actions { display: flex; align-items: center; gap: 0.6rem; }
+
+    .status-pill {
+      font-size: 0.78rem; font-weight: 700;
+      padding: 0.35rem 0.8rem; border-radius: 999px;
+      background: var(--surface-elevated);
+      border: 1px solid var(--border); color: var(--text);
+    }
+    .status-pill.is-ok { background: var(--ok-bg); color: var(--ok-text); border-color: transparent; }
+    .status-pill.is-warn { background: var(--warn-bg); color: var(--warn-text); border-color: transparent; }
+    .status-pill.is-err { background: var(--error-bg); color: var(--error-text); border-color: transparent; }
+
+    main {
+      max-width: 1360px; margin: 1.1rem auto; padding: 0 1rem 1.5rem;
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr);
+      gap: 1.1rem; align-items: start;
+    }
+    @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      overflow: hidden;
+      display: flex; flex-direction: column;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-header {
+      padding: 0.9rem 1.2rem;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+    }
+    .panel-header h2 { margin: 0; font-size: 1rem; font-weight: 700; letter-spacing: -0.01em; }
+
+    .samples-bar {
+      padding: 0.75rem 1.2rem;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-elevated);
+      display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center;
+    }
+    .samples-label { font-size: 0.78rem; font-weight: 700; color: var(--muted); margin-inline-end: 0.2rem; }
+
+    button {
+      font: inherit; cursor: pointer;
+      border-radius: var(--radius-sm);
+      min-height: 38px; padding: 0.4rem 0.85rem;
+      border: 1px solid var(--border);
+      background: var(--surface-elevated); color: var(--text);
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+    button:hover:not(:disabled) { background: var(--surface-hover); border-color: var(--accent); }
+
+    button:focus-visible, textarea:focus-visible, .table-wrapper:focus-visible {
+      outline: 2px solid var(--accent-hover); outline-offset: 2px;
+    }
+
+    .sample-btn {
+      font-size: 0.78rem; font-weight: 600; min-height: 32px;
+      padding: 0.25rem 0.8rem; border-radius: 999px;
+      background: var(--surface);
+    }
+    .sample-btn:hover:not(:disabled) { background: var(--accent-soft); color: var(--accent); }
+
+    .chat-log {
+      padding: 1.1rem 1.2rem; min-height: 410px; max-height: 60vh;
+      overflow-y: auto; display: flex; flex-direction: column; gap: 1rem;
+    }
+
+    .empty-state {
+      color: var(--muted); font-size: 0.92rem;
+      margin: auto; text-align: center; max-width: 46ch;
+    }
+
+    .msg { display: flex; flex-direction: column; gap: 0.4rem; max-width: 88%; }
+    .msg-user { align-self: flex-end; align-items: flex-end; }
+    .msg-bot { align-self: flex-start; align-items: flex-start; max-width: 100%; }
+
+    .bubble {
+      padding: 0.8rem 1rem; border-radius: 16px;
+      white-space: pre-wrap; word-break: break-word; font-size: 0.93rem;
+    }
+    .msg-user .bubble {
+      background: var(--user-bg); color: var(--user-text);
+      font-weight: 600; border-bottom-right-radius: 5px;
+    }
+    .msg-bot .bubble {
+      background: var(--surface-elevated);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      border-bottom-left-radius: 5px;
+    }
+    .msg-error .bubble {
+      background: var(--error-bg); color: var(--error-text);
+      border-color: rgba(244, 114, 107, 0.35);
+      border-left-color: var(--error-text);
+    }
+
+    .msg-meta {
+      display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center;
+      font-size: 0.76rem; color: var(--muted);
+    }
+
+    .source-chip {
+      min-height: 30px; padding: 0.2rem 0.65rem;
+      font-size: 0.76rem; font-weight: 600; border-radius: 999px;
+      background: var(--cite-soft);
+      border: 1px solid var(--cite-border);
+      color: var(--cite);
+    }
+    .source-chip:hover:not(:disabled) { background: var(--cite-soft); border-color: var(--cite); }
+
+    .chat-form {
+      border-top: 1px solid var(--border);
+      padding: 1rem 1.2rem;
+      display: flex; flex-direction: column; gap: 0.5rem;
+      background: var(--surface);
+    }
+    .chat-form label { font-size: 0.85rem; font-weight: 700; }
+    .input-row { display: flex; gap: 0.6rem; align-items: flex-end; }
+
+    textarea {
+      flex: 1; font: inherit; font-size: 0.95rem;
+      min-height: 46px; max-height: 140px;
+      padding: 0.7rem 0.9rem;
+      border: 1px solid var(--border); border-radius: 12px;
+      background: var(--surface-elevated); color: var(--text);
+      resize: vertical;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+    textarea::placeholder { color: var(--muted); }
+
+    .primary-btn {
+      background: var(--accent); color: var(--accent-ink);
+      border-color: var(--accent); font-weight: 800;
+      min-height: 46px; padding: 0.65rem 1.4rem; border-radius: 12px;
+    }
+    .primary-btn:hover:not(:disabled) {
+      background: var(--accent-hover); border-color: var(--accent-hover);
+    }
+    .primary-btn:disabled { opacity: 0.6; cursor: wait; }
+
+    .hint-text { font-size: 0.78rem; color: var(--muted); }
+    .form-error { font-size: 0.82rem; color: var(--error-text); min-height: 1.15em; }
+
+    .evidence-body {
+      padding: 1.1rem 1.2rem; display: flex; flex-direction: column; gap: 0.9rem;
+      min-height: 360px; max-height: 76vh; overflow-y: auto;
+    }
+
+    .evidence-card {
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--cite);
+      border-radius: 12px; padding: 0.95rem;
+      background: var(--surface-elevated);
+    }
+    .evidence-card h3 { margin: 0 0 0.3rem; font-size: 0.93rem; font-weight: 700; }
+    .evidence-meta { margin: 0 0 0.7rem; font-size: 0.8rem; color: var(--muted); }
+
+    figure { margin: 0; }
+    figure img {
+      display: block; max-width: 100%; height: auto;
+      border-radius: 10px; border: 1px solid var(--border); background: #ffffff;
+    }
+    figcaption { margin-top: 0.5rem; font-size: 0.82rem; color: var(--muted); }
+
+    .table-wrapper {
+      overflow: auto; max-inline-size: 100%; max-block-size: min(400px, 55vh);
+      border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
+    }
+
+    table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 0.82rem; }
+
+    caption {
+      text-align: left; padding: 0.6rem 0.75rem; font-weight: 700;
+      background: var(--surface-elevated); border-bottom: 1px solid var(--border);
+    }
+
+    th, td {
+      text-align: left; padding: 0.5rem 0.7rem;
+      border-bottom: 1px solid var(--border); vertical-align: top;
+    }
+    tbody tr:nth-child(even) td { background: var(--accent-soft); }
+    tbody tr:last-child td { border-bottom: 0; }
+
+    thead th {
+      position: sticky; top: 0; z-index: 1;
+      background: var(--surface-elevated); color: var(--accent); font-weight: 700;
+    }
+
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 999px; border: 2px solid var(--surface); }
+    ::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to chat</a>
+
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>NidusLab PDF Chatbot</h1>
+        <p>Grounded Q&amp;A over <em>Machine_Learning_Essentials.pdf</em> (text, 15 tables, 18 figures, Python maths)</p>
+      </div>
+      <div class="header-actions">
+        <span id="health-status" class="status-pill" role="status" aria-live="polite">Checking API...</span>
+        <button id="clear-history-btn" type="button">Clear History</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" tabindex="-1">
+    <section class="panel" aria-labelledby="chat-heading">
+      <div class="panel-header">
+        <h2 id="chat-heading">Ask the Textbook</h2>
+        <span id="query-stats" class="hint-text" aria-live="polite"></span>
+      </div>
+
+      <div class="samples-bar" aria-label="Sample questions">
+        <span class="samples-label">Try:</span>
+        <button type="button" class="sample-btn" data-q="Which algorithms are slow to scale to big data?">Table A.1.1</button>
+        <button type="button" class="sample-btn" data-q="Loan tree: income above 40k, debt ratio 0.5. Approve?">Figure 7.1.1</button>
+        <button type="button" class="sample-btn" data-q="House-price model: 70 m², 5 years old. Price?">House Math</button>
+        <button type="button" class="sample-btn" data-q="Does ridge regression set weights to exactly zero?">Ridge vs Lasso</button>
+        <button type="button" class="sample-btn" data-q="Who won the 2022 FIFA World Cup?">Out-of-Book</button>
+      </div>
+
+      <div id="chat-log" class="chat-log" aria-live="polite">
+        <p class="empty-state" id="empty-state">
+          Ask any question about <strong>Machine Learning Essentials</strong>. Answers cite the exact section and page, and matching tables or figures appear on the right.
+        </p>
+      </div>
+
+      <form id="ask-form" class="chat-form" novalidate>
+        <label for="question-input">Your question</label>
+        <div class="input-row">
+          <textarea
+            id="question-input"
+            name="question"
+            rows="2"
+            required
+            placeholder="e.g., Loan tree: income above 40k, debt ratio 0.5. Approve?"
+            aria-describedby="question-hint question-error"
+          ></textarea>
+          <button id="submit-btn" type="submit" class="primary-btn">Ask</button>
+        </div>
+        <div id="question-hint" class="hint-text">Press Enter to send, Shift+Enter for a new line.</div>
+        <div id="question-error" class="form-error" role="alert" aria-live="assertive"></div>
+      </form>
+    </section>
+
+    <aside class="panel" aria-labelledby="evidence-heading">
+      <div class="panel-header">
+        <h2 id="evidence-heading">Matched Table / Figure &amp; Sources</h2>
+      </div>
+      <div id="evidence-body" class="evidence-body" aria-live="polite">
+        <p class="empty-state">
+          When an answer uses a table or figure, it will be rendered here alongside the citation metadata. Click any source chip in the chat to inspect it.
+        </p>
+      </div>
+    </aside>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "niduslab_pdf_chat_history_v1";
+    const chatLog = document.getElementById("chat-log");
+    const emptyState = document.getElementById("empty-state");
+    const evidenceBody = document.getElementById("evidence-body");
+    const askForm = document.getElementById("ask-form");
+    const questionInput = document.getElementById("question-input");
+    const questionError = document.getElementById("question-error");
+    const submitBtn = document.getElementById("submit-btn");
+    const healthPill = document.getElementById("health-status");
+    const queryStats = document.getElementById("query-stats");
+    const clearHistoryBtn = document.getElementById("clear-history-btn");
+
+    let chatHistory = [];
+
+    function loadHistory() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            chatHistory = parsed;
+          }
+        }
+      } catch (_) {
+        chatHistory = [];
+      }
+      renderHistory();
+    }
+
+    function saveHistory() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(chatHistory.slice(-30)));
+      } catch (_) {}
+    }
+
+    function renderHistory() {
+      chatLog.textContent = "";
+      if (chatHistory.length === 0) {
+        chatLog.appendChild(emptyState);
+        return;
+      }
+      for (const entry of chatHistory) {
+        appendMessageElement(entry);
+      }
+      chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    function appendMessageElement(entry) {
+      const wrapper = document.createElement("div");
+      wrapper.className = "msg " + (entry.role === "user" ? "msg-user" : "msg-bot") + (entry.isError ? " msg-error" : "");
+
+      const bubble = document.createElement("div");
+      bubble.className = "bubble";
+      bubble.textContent = entry.text;
+      wrapper.appendChild(bubble);
+
+      if (entry.role === "bot" && !entry.isError) {
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+
+        if (typeof entry.latencyMs === "number") {
+          const speed = document.createElement("span");
+          speed.textContent = (entry.latencyMs / 1000).toFixed(2) + "s";
+          meta.appendChild(speed);
+        }
+
+        const sources = Array.isArray(entry.sources) ? entry.sources : [];
+        if (sources.length === 0) {
+          const none = document.createElement("span");
+          none.textContent = "Sources: none";
+          meta.appendChild(none);
+        } else {
+          for (const src of sources) {
+            const chip = document.createElement("button");
+            chip.type = "button";
+            chip.className = "source-chip";
+            const labelPart = src.label ? src.label + " · " : "";
+            chip.textContent = labelPart + src.section + " (p." + src.page + ", " + src.type + ")";
+            chip.addEventListener("click", () => showEvidenceForSources([src]));
+            meta.appendChild(chip);
+          }
+        }
+        wrapper.appendChild(meta);
+      }
+
+      chatLog.appendChild(wrapper);
+      chatLog.scrollTop = chatLog.scrollHeight;
+    }
+
+    async function showEvidenceForSources(sources) {
+      evidenceBody.textContent = "";
+      if (!sources || sources.length === 0) {
+        const p = document.createElement("p");
+        p.className = "empty-state";
+        p.textContent = "No book sources cited for this answer (out-of-book or abstained).";
+        evidenceBody.appendChild(p);
+        return;
+      }
+
+      for (const src of sources) {
+        const card = document.createElement("div");
+        card.className = "evidence-card";
+
+        const title = document.createElement("h3");
+        title.textContent = (src.label ? src.label + " — " : "") + src.section;
+        card.appendChild(title);
+
+        const meta = document.createElement("p");
+        meta.className = "evidence-meta";
+        meta.textContent = "PDF Page " + src.page + " · Type: " + src.type;
+        card.appendChild(meta);
+
+        if ((src.type === "table" || src.type === "figure") && src.label) {
+          try {
+            const qs = new URLSearchParams({ type: src.type, label: src.label });
+            const res = await fetch("/api/source-preview?" + qs.toString());
+            if (res.ok) {
+              const preview = await res.json();
+              if (src.type === "figure" && preview.image_url) {
+                const fig = document.createElement("figure");
+                const img = document.createElement("img");
+                img.src = preview.image_url;
+                img.alt = preview.caption || src.label;
+                fig.appendChild(img);
+                const cap = document.createElement("figcaption");
+                cap.textContent = preview.caption || "";
+                fig.appendChild(cap);
+                card.appendChild(fig);
+              } else if (src.type === "table" && Array.isArray(preview.headers)) {
+                const wrap = document.createElement("div");
+                wrap.className = "table-wrapper";
+                wrap.tabIndex = 0;
+                wrap.setAttribute("role", "region");
+                wrap.setAttribute("aria-label", preview.caption || src.label);
+
+                const table = document.createElement("table");
+                if (preview.caption) {
+                  const caption = document.createElement("caption");
+                  caption.textContent = preview.caption;
+                  table.appendChild(caption);
+                }
+
+                const thead = document.createElement("thead");
+                const headRow = document.createElement("tr");
+                for (const h of preview.headers) {
+                  const th = document.createElement("th");
+                  th.scope = "col";
+                  th.textContent = h || "";
+                  headRow.appendChild(th);
+                }
+                thead.appendChild(headRow);
+                table.appendChild(thead);
+
+                const tbody = document.createElement("tbody");
+                for (const row of preview.rows || []) {
+                  const tr = document.createElement("tr");
+                  for (const cell of row) {
+                    const td = document.createElement("td");
+                    td.textContent = cell;
+                    tr.appendChild(td);
+                  }
+                  tbody.appendChild(tr);
+                }
+                table.appendChild(tbody);
+                wrap.appendChild(table);
+                card.appendChild(wrap);
+              }
+            }
+          } catch (_) {}
+        }
+
+        evidenceBody.appendChild(card);
+      }
+    }
+
+    async function submitQuestion(rawQuestion) {
+      const cleaned = (rawQuestion || "").trim();
+      if (!cleaned) {
+        questionError.textContent = "Please enter a question before submitting.";
+        questionInput.setAttribute("aria-invalid", "true");
+        questionInput.focus();
+        return;
+      }
+
+      questionError.textContent = "";
+      questionInput.removeAttribute("aria-invalid");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Thinking...";
+
+      const userEntry = { role: "user", text: cleaned };
+      chatHistory.push(userEntry);
+      if (emptyState.parentNode) emptyState.remove();
+      appendMessageElement(userEntry);
+      questionInput.value = "";
+
+      const started = performance.now();
+      try {
+        const resp = await fetch("/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question: cleaned })
+        });
+        const latencyMs = Math.round(performance.now() - started);
+        const data = await resp.json();
+
+        if (!resp.ok) {
+          const detail = data && data.detail ? (typeof data.detail === "string" ? data.detail : JSON.stringify(data.detail)) : "Request failed";
+          const errEntry = { role: "bot", text: "Error (" + resp.status + "): " + detail, isError: true };
+          chatHistory.push(errEntry);
+          appendMessageElement(errEntry);
+        } else {
+          const botEntry = {
+            role: "bot",
+            text: data.answer || "",
+            sources: data.sources || [],
+            latencyMs
+          };
+          chatHistory.push(botEntry);
+          appendMessageElement(botEntry);
+          queryStats.textContent = "Last response: " + (latencyMs / 1000).toFixed(2) + "s";
+          await showEvidenceForSources(botEntry.sources);
+        }
+      } catch (err) {
+        const errEntry = { role: "bot", text: "Network error: " + (err.message || err), isError: true };
+        chatHistory.push(errEntry);
+        appendMessageElement(errEntry);
+      } finally {
+        saveHistory();
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Ask";
+        questionInput.focus();
+      }
+    }
+
+    askForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      submitQuestion(questionInput.value);
+    });
+
+    questionInput.addEventListener("input", () => {
+      if (questionError.textContent) {
+        questionError.textContent = "";
+        questionInput.removeAttribute("aria-invalid");
+      }
+    });
+
+    questionInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+        e.preventDefault();
+        submitQuestion(questionInput.value);
+      }
+    });
+
+    for (const btn of document.querySelectorAll(".sample-btn")) {
+      btn.addEventListener("click", () => {
+        const q = btn.getAttribute("data-q") || "";
+        submitQuestion(q);
+      });
+    }
+
+    clearHistoryBtn.addEventListener("click", () => {
+      chatHistory = [];
+      saveHistory();
+      renderHistory();
+      evidenceBody.textContent = "";
+      const p = document.createElement("p");
+      p.className = "empty-state";
+      p.textContent = "When an answer uses a table or figure, it will be rendered here alongside the citation metadata. Click any source chip in the chat to inspect it.";
+      evidenceBody.appendChild(p);
+      queryStats.textContent = "";
+    });
+
+    function setHealthPill(text, stateClass) {
+      healthPill.textContent = text;
+      healthPill.classList.remove("is-ok", "is-warn", "is-err");
+      if (stateClass) healthPill.classList.add(stateClass);
+    }
+
+    async function checkHealth() {
+      try {
+        const res = await fetch("/health");
+        const body = await res.json();
+        if (body.status === "ok") {
+          setHealthPill("API Ready", "is-ok");
+        } else {
+          setHealthPill("API Degraded", "is-warn");
+        }
+      } catch (_) {
+        setHealthPill("API Offline", "is-err");
+      }
+    }
+
+    loadHistory();
+    checkHealth();
+  </script>
+</body>
+</html>

@@ -95,6 +95,18 @@ def test_extracted_artifacts_integrity():
 
 def test_fastapi_validation_and_error_handling():
     with TestClient(app) as client:
+        ui_resp = client.get("/")
+        assert ui_resp.status_code == 200
+        assert "NidusLab PDF Chatbot" in ui_resp.text
+
+        tbl_prev = client.get("/api/source-preview", params={"type": "table", "label": "Table A.1.1"})
+        assert tbl_prev.status_code == 200
+        assert len(tbl_prev.json()["rows"]) == 8
+
+        fig_prev = client.get("/api/source-preview", params={"type": "figure", "label": "Figure 7.1.1"})
+        assert fig_prev.status_code == 200
+        assert fig_prev.json()["image_url"] == "/figures/Figure_7.1.1_p33.png"
+
         health = client.get("/health")
         assert health.status_code == 200
         assert health.json()["status"] in ("ok", "degraded")

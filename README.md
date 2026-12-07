@@ -21,6 +21,7 @@ niduslab-pdf-chatbot/
 │   ├── main.py                     # Implemented
 │   ├── api/routes.py               # Implemented
 │   ├── models/schemas.py           # Implemented
+│   ├── static/index.html           # Implemented (Bonus Web UI)
 │   └── services/
 │       ├── pdf_extractor.py        # Implemented
 │       ├── table_extractor.py      # Implemented
@@ -99,10 +100,11 @@ Test grounded answer generation + Python calculations:
 python app/services/answer_generator.py
 ```
 
-### 4. Run the FastAPI server
+### 4. Run the FastAPI server & Web UI
 ```bash
 uvicorn app.main:app --reload
 ```
+Open `http://127.0.0.1:8000/` for the interactive Web UI (chat history, response latency, and side-by-side matched table/figure preview), or `http://127.0.0.1:8000/docs` for Swagger UI.
 
 ### 5. Run with Docker (optional)
 ```bash
@@ -176,7 +178,8 @@ Expected endpoint contract:
   - `chunker.py` -> produces `218` layout-aware chunks preserving tables, figures, callouts, and formulas (`data/extracted/chunks.json`).
   - `embeddings.py` & `retriever.py` -> builds the `3072`-dim `gemini-embedding-001` FAISS index (`data/vector_store/`) and retrieves the right sources across text, table, figure, and formula queries.
   - `calculator.py` & `answer_generator.py` -> executes book formulas in Python and generates grounded answers with citations (or `"I don't know"` + `sources: []` when out of scope).
-  - `main.py`, `routes.py`, `schemas.py` -> exposes `GET /health` and `POST /ask` via FastAPI with Pydantic validation (`422`) and structured error handling (`503`/`502`).
+  - `main.py`, `routes.py`, `schemas.py` -> exposes `GET /` (Web UI), `GET /health`, and `POST /ask` via FastAPI with Pydantic validation (`422`) and structured error handling (`503`/`502`).
+  - `app/static/index.html` -> bonus Web UI with `localStorage` chat history, latency tracking, and side-by-side table/figure rendering.
   - `scripts/inspect_pdf.py` -> inspects source PDF pages, tables, figures, formulas, and extracted artifacts.
   - `tests/` & `TEST_REPORT.md` -> `4/4` `pytest` unit/API checks passing and `25/25` (`100%`) post-fix evaluation across text, tables, figures, calculations, and out-of-book queries (`21/25` on initial run before fixing 3 documented issues).
   - `Dockerfile`, `.dockerignore`, `docker-compose.yml` -> containerized deployment verified live on port `8000`.
