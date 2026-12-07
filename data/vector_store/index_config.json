@@ -1,0 +1,7 @@
+{
+  "provider": "gemini",
+  "model_name": "gemini-embedding-001",
+  "dimension": 3072,
+  "total_chunks": 218,
+  "backend": "faiss"
+}

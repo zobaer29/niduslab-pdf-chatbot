@@ -61,9 +61,9 @@ This document describes how `Machine_Learning_Essentials.pdf` (48 pages, 9 chapt
 | Extraction | `app/services/pdf_extractor.py` | Extracts page-by-page text from the PDF into `data/extracted/extracted_text.json`. | Implemented |
 | Extraction | `app/services/table_extractor.py` | Extracts all 15 numbered tables with `caption`, `section`, `page`, `headers`, and `rows` into `data/extracted/extracted_tables.json`. | Implemented |
 | Extraction | `app/services/figure_analyzer.py` | Extracts/crops the 18 vector figures (`data/figures/`) and generates cached vision descriptions linked to figure number, caption, section, and page in `data/extracted/extracted_figures.json`. | Implemented |
-| Indexing | `app/services/chunker.py` | Splits text into chunks without breaking tables, formulas, or worked examples, attaching citation metadata. | Planned (scaffolded) |
-| Indexing | `app/services/embeddings.py` | Generates vector embeddings and stores them in a FAISS (`faiss-cpu`) index. | Planned (scaffolded) |
-| Query | `app/services/retriever.py` | Embeds incoming questions and retrieves top matching chunks from FAISS. | Planned (scaffolded) |
+| Indexing | `app/services/chunker.py` | Splits PDF content into `218` layout-aware chunks without breaking tables, figures, formulas, or worked examples, attaching citation metadata (`data/extracted/chunks.json`). | Implemented |
+| Indexing | `app/services/embeddings.py` | Generates `3072`-d vector embeddings (`gemini-embedding-001`) and stores a FAISS (`IndexFlatIP`) index in `data/vector_store/`. | Implemented |
+| Query | `app/services/retriever.py` | Embeds incoming questions and retrieves top matching chunks using FAISS cosine similarity + lexical/label hybrid scoring. | Implemented |
 | Query | `app/services/calculator.py` | Performs deterministic Python calculations for numeric/formula questions (e.g., linear model, Bayes, metrics). | Planned (scaffolded) |
 | Query | `app/services/answer_generator.py` | Generates grounded answers from retrieved chunks + Python math output, or returns `"I don't know"` with empty `sources`. | Planned (scaffolded) |
 | API | `app/models/schemas.py`, `app/api/routes.py`, `app/main.py` | FastAPI app exposing `POST /ask` with request validation and structured error handling. | Planned (scaffolded) |
