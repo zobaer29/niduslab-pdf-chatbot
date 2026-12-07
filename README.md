@@ -32,6 +32,9 @@ niduslab-pdf-chatbot/
 │       └── answer_generator.py     # Implemented
 ├── scripts/inspect_pdf.py
 ├── tests/
+├── Dockerfile
+├── .dockerignore
+├── docker-compose.yml
 ├── .env.example
 ├── requirements.txt
 ├── ARCHITECTURE.md
@@ -96,9 +99,16 @@ Test grounded answer generation + Python calculations:
 python app/services/answer_generator.py
 ```
 
-### 4. Run the FastAPI server (once API & RAG modules are completed)
+### 4. Run the FastAPI server
 ```bash
 uvicorn app.main:app --reload
+```
+
+### 5. Run with Docker (optional)
+```bash
+docker build -t niduslab-pdf-chatbot .
+docker run --rm -p 8000:8000 --env-file .env niduslab-pdf-chatbot
+# or: docker compose up --build
 ```
 
 Expected endpoint contract:
@@ -161,5 +171,6 @@ Expected endpoint contract:
   - `embeddings.py` & `retriever.py` -> builds the `3072`-dim `gemini-embedding-001` FAISS index (`data/vector_store/`) and retrieves the right sources across text, table, figure, and formula queries.
   - `calculator.py` & `answer_generator.py` -> executes book formulas in Python and generates grounded answers with citations (or `"I don't know"` + `sources: []` when out of scope).
   - `main.py`, `routes.py`, `schemas.py` -> exposes `GET /health` and `POST /ask` via FastAPI with Pydantic validation (`422`) and structured error handling (`503`/`502`).
+  - `Dockerfile`, `.dockerignore`, `docker-compose.yml` -> containerized deployment verified live on port `8000`.
 - **Not yet implemented**:
   - Evaluation suite (`tests/` with 20+ questions) and `TEST_REPORT.md`.
