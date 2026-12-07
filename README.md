@@ -18,9 +18,9 @@ niduslab-pdf-chatbot/
 │   ├── figures/
 │   └── vector_store/
 ├── app/
-│   ├── main.py
-│   ├── api/routes.py
-│   ├── models/schemas.py
+│   ├── main.py                     # Implemented
+│   ├── api/routes.py               # Implemented
+│   ├── models/schemas.py           # Implemented
 │   └── services/
 │       ├── pdf_extractor.py        # Implemented
 │       ├── table_extractor.py      # Implemented
@@ -160,5 +160,6 @@ Expected endpoint contract:
   - `chunker.py` -> produces `218` layout-aware chunks preserving tables, figures, callouts, and formulas (`data/extracted/chunks.json`).
   - `embeddings.py` & `retriever.py` -> builds the `3072`-dim `gemini-embedding-001` FAISS index (`data/vector_store/`) and retrieves the right sources across text, table, figure, and formula queries.
   - `calculator.py` & `answer_generator.py` -> executes book formulas in Python and generates grounded answers with citations (or `"I don't know"` + `sources: []` when out of scope).
+  - `main.py`, `routes.py`, `schemas.py` -> exposes `GET /health` and `POST /ask` via FastAPI with Pydantic validation (`422`) and structured error handling (`503`/`502`).
 - **Not yet implemented**:
-  - FastAPI endpoints (`main.py`, `routes.py`, `schemas.py`), and evaluation suite (`tests/`, `TEST_REPORT.md`).
+  - Evaluation suite (`tests/` with 20+ questions) and `TEST_REPORT.md`.

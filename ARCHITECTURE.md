@@ -66,7 +66,7 @@ This document describes how `Machine_Learning_Essentials.pdf` (48 pages, 9 chapt
 | Query | `app/services/retriever.py` | Embeds incoming questions and retrieves top matching chunks using FAISS cosine similarity + lexical/label hybrid scoring. | Implemented |
 | Query | `app/services/calculator.py` | Performs deterministic Python calculations for numeric/formula questions (house-price model, Bayes, confusion matrix/fraud metrics, sigmoid, softmax, gradient descent, odds multiplier, safe AST math). | Implemented |
 | Query | `app/services/answer_generator.py` | Generates grounded answers from retrieved chunks + Python math output with exact citations, or returns `"I don't know"` with empty `sources`. | Implemented |
-| API | `app/models/schemas.py`, `app/api/routes.py`, `app/main.py` | FastAPI app exposing `POST /ask` with request validation and structured error handling. | Planned (scaffolded) |
+| API | `app/models/schemas.py`, `app/api/routes.py`, `app/main.py` | FastAPI app exposing `GET /health` and `POST /ask` with Pydantic validation and structured error handling. | Implemented |
 
 ## 3. Data & Citation Model
 
