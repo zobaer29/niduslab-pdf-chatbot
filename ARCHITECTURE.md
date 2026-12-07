@@ -64,8 +64,8 @@ This document describes how `Machine_Learning_Essentials.pdf` (48 pages, 9 chapt
 | Indexing | `app/services/chunker.py` | Splits PDF content into `218` layout-aware chunks without breaking tables, figures, formulas, or worked examples, attaching citation metadata (`data/extracted/chunks.json`). | Implemented |
 | Indexing | `app/services/embeddings.py` | Generates `3072`-d vector embeddings (`gemini-embedding-001`) and stores a FAISS (`IndexFlatIP`) index in `data/vector_store/`. | Implemented |
 | Query | `app/services/retriever.py` | Embeds incoming questions and retrieves top matching chunks using FAISS cosine similarity + lexical/label hybrid scoring. | Implemented |
-| Query | `app/services/calculator.py` | Performs deterministic Python calculations for numeric/formula questions (e.g., linear model, Bayes, metrics). | Planned (scaffolded) |
-| Query | `app/services/answer_generator.py` | Generates grounded answers from retrieved chunks + Python math output, or returns `"I don't know"` with empty `sources`. | Planned (scaffolded) |
+| Query | `app/services/calculator.py` | Performs deterministic Python calculations for numeric/formula questions (house-price model, Bayes, confusion matrix/fraud metrics, sigmoid, softmax, gradient descent, odds multiplier, safe AST math). | Implemented |
+| Query | `app/services/answer_generator.py` | Generates grounded answers from retrieved chunks + Python math output with exact citations, or returns `"I don't know"` with empty `sources`. | Implemented |
 | API | `app/models/schemas.py`, `app/api/routes.py`, `app/main.py` | FastAPI app exposing `POST /ask` with request validation and structured error handling. | Planned (scaffolded) |
 
 ## 3. Data & Citation Model

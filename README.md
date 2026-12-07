@@ -28,10 +28,11 @@ niduslab-pdf-chatbot/
 │       ├── chunker.py              # Implemented
 │       ├── embeddings.py           # Implemented
 │       ├── retriever.py            # Implemented
-│       ├── calculator.py           # Planned
-│       └── answer_generator.py     # Planned
+│       ├── calculator.py           # Implemented
+│       └── answer_generator.py     # Implemented
 ├── scripts/inspect_pdf.py
 ├── tests/
+├── .env.example
 ├── requirements.txt
 ├── ARCHITECTURE.md
 ├── TEST_REPORT.md
@@ -50,7 +51,11 @@ pip install -r requirements.txt
 ```
 
 ### 2. Configure environment variables
-Create a `.env` file in the project root (do not commit `.env` to Git):
+Copy `.env.example` to `.env` in the project root (do not commit `.env` to Git):
+```bash
+cp .env.example .env
+```
+Then set `GEMINI_API_KEY` inside `.env`:
 ```env
 GEMINI_API_KEY=your_gemini_api_key_here
 ```
@@ -84,6 +89,11 @@ python app/services/embeddings.py
 Test retrieval on sample queries:
 ```bash
 python app/services/retriever.py
+```
+
+Test grounded answer generation + Python calculations:
+```bash
+python app/services/answer_generator.py
 ```
 
 ### 4. Run the FastAPI server (once API & RAG modules are completed)
@@ -135,8 +145,9 @@ Expected endpoint contract:
 - **Embeddings & FAISS (`embeddings.py`)**: Computes L2-normalized `3072`-dimensional vectors via `google-genai` (`gemini-embedding-001` with `RETRIEVAL_DOCUMENT` / `RETRIEVAL_QUERY` task types and Free Tier `429` retry handling) and stores a `faiss.IndexFlatIP` index plus `index_config.json` in `data/vector_store/`.
 - **Hybrid retrieval (`retriever.py`)**: Scores all `218` chunks combining FAISS cosine similarity with stopword-filtered lexical overlap and exact table/figure label boosts.
 
-### 5. Maths & Grounding (Planned — `calculator.py`, `answer_generator.py`)
-- Planned design: compute numeric formulas (such as house price predictions, Bayes' theorem, precision/recall/F1) in **Python** inside `calculator.py` rather than trusting LLM arithmetic, and return `"I don't know"` with `sources: []` whenever the book does not contain the answer.
+### 5. Maths & Grounding (`app/services/calculator.py`, `app/services/answer_generator.py`)
+- **Python math evaluator (`calculator.py`)**: Detects book-grounded numeric questions and executes exact arithmetic in Python (house-price linear model, Bayes' theorem medical test, confusion matrix / fraud precision-recall-F1, sigmoid, softmax, gradient descent step, logistic odds multiplier, and AST-based `safe_eval_math`), returning step-by-step working.
+- **Grounded answer generation (`answer_generator.py`)**: Retrieves top matching chunks via `ChunkRetriever`, injects any verified Python calculation, and calls Gemini (`gemini-3.5-flash-lite` with fallback models) with strict JSON output (`found`, `answer`, `used_chunk_ids`). Out-of-book queries return `"I don't know..."` with `sources: []`, and false-premise questions are corrected from the book.
 
 ---
 
@@ -148,6 +159,6 @@ Expected endpoint contract:
   - `figure_analyzer.py` -> crops all 18 figures (`data/figures/`) and saves cached Gemini Vision descriptions (`data/extracted/extracted_figures.json`).
   - `chunker.py` -> produces `218` layout-aware chunks preserving tables, figures, callouts, and formulas (`data/extracted/chunks.json`).
   - `embeddings.py` & `retriever.py` -> builds the `3072`-dim `gemini-embedding-001` FAISS index (`data/vector_store/`) and retrieves the right sources across text, table, figure, and formula queries.
+  - `calculator.py` & `answer_generator.py` -> executes book formulas in Python and generates grounded answers with citations (or `"I don't know"` + `sources: []` when out of scope).
 - **Not yet implemented**:
-  - Python math evaluator (`calculator.py`), LLM answer generation (`answer_generator.py`), FastAPI endpoints (`main.py`, `routes.py`, `schemas.py`), and evaluation suite (`tests/`, `TEST_REPORT.md`).
-  - `.env.example` still needs to be added before pushing the final submission.
+  - FastAPI endpoints (`main.py`, `routes.py`, `schemas.py`), and evaluation suite (`tests/`, `TEST_REPORT.md`).

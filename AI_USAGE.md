@@ -9,7 +9,7 @@ This document honestly describes how AI tools were used during the development o
 - **ChatGPT & Gemini (Research & Planning)**:
   - Used for researching RAG architecture patterns for textbook PDFs, comparing PDF extraction libraries (`PyMuPDF` vs `pdfplumber`), designing chunking strategies that preserve tables/worked examples, evaluating vector stores (`FAISS`), and planning the FastAPI `/ask` API layout.
 - **Antigravity (Coding, Debugging & Documentation)**:
-  - Used in the workspace to scaffold the project folder/file layout, fix and test `app/services/table_extractor.py`, `figure_analyzer.py`, `chunker.py`, `embeddings.py`, and `retriever.py`, and maintain `ARCHITECTURE.md`, `README.md`, `requirements.txt`, and `AI_USAGE.md`.
+  - Used in the workspace to scaffold the project folder/file layout, implement/fix and test `table_extractor.py`, `figure_analyzer.py`, `chunker.py`, `embeddings.py`, `retriever.py`, `calculator.py`, and `answer_generator.py`, and maintain `.env.example`, `ARCHITECTURE.md`, `README.md`, `requirements.txt`, and `AI_USAGE.md`.
 
 ---
 
@@ -21,8 +21,8 @@ This document honestly describes how AI tools were used during the development o
   - Wrote the first draft of `app/services/table_extractor.py` using `pdfplumber` and generated the initial `extracted_tables.json` for review.
 - **Mostly Written / Updated by AI (Antigravity)**:
   - Created the initial project directory/file structure from the planned layout.
-  - Refactored `app/services/table_extractor.py`, `figure_analyzer.py`, `chunker.py`, `embeddings.py`, and `retriever.py` (layout-aware extraction/chunking, Gemini Vision descriptions, and FAISS hybrid retrieval).
-  - Drafted `requirements.txt`, `ARCHITECTURE.md`, `README.md`, and `AI_USAGE.md`.
+  - Implemented and refactored `table_extractor.py`, `figure_analyzer.py`, `chunker.py`, `embeddings.py`, `retriever.py`, `calculator.py`, and `answer_generator.py` (layout-aware extraction/chunking, Gemini Vision descriptions, FAISS hybrid retrieval, deterministic Python math, and grounded generation).
+  - Drafted `.env.example`, `requirements.txt`, `ARCHITECTURE.md`, `README.md`, and `AI_USAGE.md`.
 
 ---
 
