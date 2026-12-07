@@ -1,0 +1,78 @@
+# Architecture — NidusLab PDF Chatbot
+
+This document describes how `Machine_Learning_Essentials.pdf` (48 pages, 9 chapters + Appendix A) is processed into structured, searchable knowledge chunks and how a user question on `POST /ask` produces a grounded answer.
+
+## 1. End-to-End Pipeline
+
+```text
++-------------------------------------------------------------------+
+|                   OFFLINE INGESTION PIPELINE                      |
++-------------------------------------------------------------------+
+|  data/source/Machine_Learning_Essentials.pdf (48 pages)           |
+|       |                                                           |
+|       +---> [pdf_extractor.py]     ---> data/extracted/           |
+|       |      (PyMuPDF text)              extracted_text.json      |
+|       |                                                           |
+|       +---> [table_extractor.py]   ---> data/extracted/           |
+|       |      (PyMuPDF find_tables)       extracted_tables.json    |
+|       |      (15 structured tables)                               |
+|       |                                                           |
+|       +---> [figure_analyzer.py]   ---> data/figures/ +           |
+|              (render + vision desc)      figure descriptions      |
+|                      |                                            |
+|                      v                                            |
+|              [chunker.py]                                         |
+|              (preserves tables, formulas, worked examples intact; |
+|               attaches metadata: section, page, type, label)      |
+|                      |                                            |
+|                      v                                            |
+|              [embeddings.py] ---> FAISS Index + Chunk Metadata    |
++-------------------------------------------------------------------+
+
++-------------------------------------------------------------------+
+|                     ONLINE QUERY PIPELINE                         |
++-------------------------------------------------------------------+
+|  Client: POST /ask {"question": "..."}                            |
+|       |                                                           |
+|       v                                                           |
+|  [routes.py] + [schemas.py] (validate non-empty input)            |
+|       |                                                           |
+|       v                                                           |
+|  [retriever.py] (embed question -> FAISS top-k chunk search)      |
+|       |                                                           |
+|       +---> (if calculation needed) ---> [calculator.py]          |
+|       |                                   (exact arithmetic in    |
+|       |                                    Python, not in LLM)    |
+|       v                                                           |
+|  [answer_generator.py] (Gemini LLM grounded strictly in chunks)   |
+|       |                                                           |
+|       +---> Book has answer:                                      |
+|       |       {"answer": "...", "sources": [{section, page,       |
+|       |         type, label}]}                                    |
+|       +---> Not in book:                                          |
+|               {"answer": "I don't know ...", "sources": []}       |
++-------------------------------------------------------------------+
+```
+
+## 2. Module Responsibilities & Current Implementation Status
+
+| Layer | Module | Role | Status |
+| :--- | :--- | :--- | :--- |
+| Extraction | `app/services/pdf_extractor.py` | Extracts page-by-page text from the PDF into `data/extracted/extracted_text.json`. | Implemented |
+| Extraction | `app/services/table_extractor.py` | Extracts all 15 numbered tables with `caption`, `section`, `page`, `headers`, and `rows` into `data/extracted/extracted_tables.json`. | Implemented |
+| Extraction | `app/services/figure_analyzer.py` | Extracts/renders the 18 vector figures and generates searchable text descriptions linked to figure number, caption, section, and page. | Planned (scaffolded) |
+| Indexing | `app/services/chunker.py` | Splits text into chunks without breaking tables, formulas, or worked examples, attaching citation metadata. | Planned (scaffolded) |
+| Indexing | `app/services/embeddings.py` | Generates vector embeddings and stores them in a FAISS (`faiss-cpu`) index. | Planned (scaffolded) |
+| Query | `app/services/retriever.py` | Embeds incoming questions and retrieves top matching chunks from FAISS. | Planned (scaffolded) |
+| Query | `app/services/calculator.py` | Performs deterministic Python calculations for numeric/formula questions (e.g., linear model, Bayes, metrics). | Planned (scaffolded) |
+| Query | `app/services/answer_generator.py` | Generates grounded answers from retrieved chunks + Python math output, or returns `"I don't know"` with empty `sources`. | Planned (scaffolded) |
+| API | `app/models/schemas.py`, `app/api/routes.py`, `app/main.py` | FastAPI app exposing `POST /ask` with request validation and structured error handling. | Planned (scaffolded) |
+
+## 3. Data & Citation Model
+
+Every indexed chunk carries structured metadata so answers can cite the exact source required by `POST /ask`:
+
+- `section`: Section heading (e.g., `"7.1 Decision Trees"`, `"A.1 Algorithm Selection Guide"`)
+- `page`: PDF page number (`1` to `48`)
+- `type`: One of `"text"`, `"table"`, `"figure"`, `"formula"`
+- `label`: Table or figure identifier (e.g., `"Table A.1.1"`, `"Figure 7.1.1"`), or `""` for text/formula chunks

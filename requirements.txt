@@ -1,0 +1,14 @@
+fastapi==0.165.2
+uvicorn==0.56.0
+pydantic==2.14.4
+python-dotenv==1.2.4
+pymupdf==2.2
+pymupdf4llm==2.2
+pdfplumber==0.11.11
+faiss-cpu==1.16.1
+google-genai==3.7.0
+numpy==2.5.5
+pillow==13.0.0
+requests==2.34.2
+tabulate==0.10.0
+pytest==9.2.0
