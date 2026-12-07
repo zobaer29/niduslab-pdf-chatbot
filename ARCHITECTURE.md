@@ -60,7 +60,7 @@ This document describes how `Machine_Learning_Essentials.pdf` (48 pages, 9 chapt
 | :--- | :--- | :--- | :--- |
 | Extraction | `app/services/pdf_extractor.py` | Extracts page-by-page text from the PDF into `data/extracted/extracted_text.json`. | Implemented |
 | Extraction | `app/services/table_extractor.py` | Extracts all 15 numbered tables with `caption`, `section`, `page`, `headers`, and `rows` into `data/extracted/extracted_tables.json`. | Implemented |
-| Extraction | `app/services/figure_analyzer.py` | Extracts/renders the 18 vector figures and generates searchable text descriptions linked to figure number, caption, section, and page. | Planned (scaffolded) |
+| Extraction | `app/services/figure_analyzer.py` | Extracts/crops the 18 vector figures (`data/figures/`) and generates cached vision descriptions linked to figure number, caption, section, and page in `data/extracted/extracted_figures.json`. | Implemented |
 | Indexing | `app/services/chunker.py` | Splits text into chunks without breaking tables, formulas, or worked examples, attaching citation metadata. | Planned (scaffolded) |
 | Indexing | `app/services/embeddings.py` | Generates vector embeddings and stores them in a FAISS (`faiss-cpu`) index. | Planned (scaffolded) |
 | Query | `app/services/retriever.py` | Embeds incoming questions and retrieves top matching chunks from FAISS. | Planned (scaffolded) |

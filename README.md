@@ -21,7 +21,7 @@ niduslab-pdf-chatbot/
 │   └── services/
 │       ├── pdf_extractor.py        # Implemented
 │       ├── table_extractor.py      # Implemented
-│       ├── figure_analyzer.py      # Planned
+│       ├── figure_analyzer.py      # Implemented
 │       ├── chunker.py              # Planned
 │       ├── embeddings.py           # Planned
 │       ├── retriever.py            # Planned
@@ -63,6 +63,11 @@ Extract all `15` numbered tables (`data/extracted/extracted_tables.json`):
 python app/services/table_extractor.py
 ```
 
+Crop all `18` figures and generate/cache vision descriptions (`data/figures/` & `data/extracted/extracted_figures.json`):
+```bash
+python app/services/figure_analyzer.py
+```
+
 ### 4. Run the FastAPI server (once API & RAG modules are completed)
 ```bash
 uvicorn app.main:app --reload
@@ -102,9 +107,10 @@ Expected endpoint contract:
   - Horizontal-rule header splitting, empty split-column merging (`Table A.1.1`), 2D matrix row expansion (`Table 5.3.1`), and wrapped continuation-row + hyphenation cleanup.
 - Each table retains its structured `headers` and `rows` instead of being flattened into a single line.
 
-### 3. Figures (Planned — `app/services/figure_analyzer.py`)
-- The PDF contains vector-drawn figures (plots, decision tree, neural network diagrams) rather than standalone embedded image files.
-- Planned design: render figure regions to `data/figures/` and generate searchable text descriptions using Gemini vision, stored alongside figure number, caption, section, and page so the API can run from saved descriptions without needing live vision calls at query time.
+### 3. Figures (`app/services/figure_analyzer.py`)
+- The PDF contains 18 vector-drawn figures (plots, a decision tree, neural network diagrams) rather than standalone embedded image files.
+- `figure_analyzer.py` locates all 18 `Figure X.Y.Z.` captions, clusters vector drawings above each caption to crop tight PNGs into `data/figures/`, detects the enclosing section via font/line clustering, and generates detailed searchable descriptions via Gemini Vision (`gemini-3.5-flash-lite` with fallback models and incremental caching in `data/extracted/figure_descriptions_cache.json`).
+- Descriptions are saved in `data/extracted/extracted_figures.json` so downstream retrieval can run without live vision calls at query time.
 
 ### 4. Chunking & Vector Search (Planned — `chunker.py`, `embeddings.py`, `retriever.py`)
 - Planned design: structure-aware chunking that keeps every table, formula, and worked example intact (never splitting a table or worked example across chunks), embedded with `google-genai` and indexed in **FAISS** (`faiss-cpu`).
@@ -119,6 +125,7 @@ Expected endpoint contract:
 - **Implemented & verified**:
   - `pdf_extractor.py` -> extracts all 48 pages cleanly (`data/extracted/extracted_text.json`).
   - `table_extractor.py` -> extracts all 15 numbered tables (`Table 1.2.1` to `Table A.1.1`) cleanly (`data/extracted/extracted_tables.json`).
+  - `figure_analyzer.py` -> crops all 18 figures (`data/figures/`) and saves cached Gemini Vision descriptions (`data/extracted/extracted_figures.json`).
 - **Not yet implemented**:
-  - Figure extraction/descriptions (`figure_analyzer.py`), chunking (`chunker.py`), FAISS embedding/retrieval (`embeddings.py`, `retriever.py`), Python math evaluator (`calculator.py`), LLM answer generation (`answer_generator.py`), FastAPI endpoints (`main.py`, `routes.py`, `schemas.py`), and evaluation suite (`tests/`, `TEST_REPORT.md`).
+  - Chunking (`chunker.py`), FAISS embedding/retrieval (`embeddings.py`, `retriever.py`), Python math evaluator (`calculator.py`), LLM answer generation (`answer_generator.py`), FastAPI endpoints (`main.py`, `routes.py`, `schemas.py`), and evaluation suite (`tests/`, `TEST_REPORT.md`).
   - `.env.example` still needs to be added before pushing the final submission.
