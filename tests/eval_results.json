@@ -1,0 +1,471 @@
+[
+  {
+    "id": "T1",
+    "category": "text",
+    "question": "What is the difference between a parameter and a hyperparameter?",
+    "expected_answer": "A parameter is learned automatically from training data (e.g., linear model weights), while a hyperparameter is chosen by the practitioner before training (e.g., learning rate or k).",
+    "actual_answer": "According to the book, a parameter is an internal setting of a model whose value is learned automatically from the training data, such as the weights of a linear model or the split points of a decision tree. In contrast, a hyperparameter is a setting chosen by the practitioner before training begins that controls the learning process or the flexibility of the model (such as the number of neighbours consulted, the depth of a tree, or the strength of a penalty), which are chosen by comparing performance on held-out validation data rather than being learned from the training data.",
+    "actual_sources": [
+      {
+        "section": "1.6 Parameters and Hyperparameters",
+        "page": 8,
+        "type": "text",
+        "label": ""
+      }
+    ],
+    "passed": true,
+    "reason": "Passed",
+    "latency_s": 2.37
+  },
+  {
+    "id": "T2",
+    "category": "text",
+    "question": "Why must preprocessing steps like feature scaling be fitted only on the training data?",
+    "expected_answer": "To prevent data leakage from validation or test sets into the model, which would make evaluation overly optimistic.",
+    "actual_answer": "Preprocessing steps like feature scaling must be fitted only on the training data to avoid data leakage. Data leakage occurs when information from the evaluation data finds its way into training, which makes a model appear far better than it really is. A classic example of this is calculating feature averages for scaling on the full dataset before splitting it. Every step that learns anything from data must be fitted on the training portion only and then applied unchanged to validation and test data.",
+    "actual_sources": [
+      {
+        "section": "1.5 The Machine Learning Workflow",
+        "page": 7,
+        "type": "text",
+        "label": ""
+      },
+      {
+        "section": "5.1 Splitting the Data",
+        "page": 24,
+        "type": "text",
+        "label": ""
+      }
+    ],
+    "passed": true,
+    "reason": "Passed",
+    "latency_s": 2.41
+  },
+  {
+    "id": "T3",
+    "category": "text",
+    "question": "What happens in Naïve Bayes without Laplace smoothing when a test e-mail contains a word never seen in spam?",
+    "expected_answer": "The unseen word has zero probability in that class, multiplying the entire class score to zero and vetoing the class.",
+    "actual_answer": "Without Laplace smoothing, when a test e-mail contains a word never seen in spam, that value receives a probability of exactly zero, which would veto that class outright.",
+    "actual_sources": [
+      {
+        "section": "6.2 Naïve Bayes",
+        "page": 31,
+        "type": "text",
+        "label": ""
+      },
+      {
+        "section": "6.2 Naïve Bayes",
+        "page": 32,
+        "type": "text",
+        "label": ""
+      }
+    ],
+    "passed": true,
+    "reason": "Passed",
+    "latency_s": 2.04
+  },
+  {
+    "id": "T4",
+    "category": "text",
+    "question": "Is a neural network without activation functions more powerful than linear regression?",
+    "expected_answer": "No; without nonlinear activation functions, stacking linear layers collapses to another linear function, no more powerful than linear regression.",
+    "actual_answer": "No, a network without activation functions is no more powerful than linear regression. According to the book, without activation functions, any number of stacked layers would collapse into a single linear model.",
+    "actual_sources": [
+      {
+        "section": "8.5 Specialised Architectures",
+        "page": 42,
+        "type": "text",
+        "label": ""
+      },
+      {
+        "section": "8.2 Activation Functions",
+        "page": 39,
+        "type": "text",
+        "label": ""
+      }
+    ],
+    "passed": true,
+    "reason": "Passed",
+    "latency_s": 5.21
+  },
+  {
+    "id": "T5",
+    "category": "text",
+    "question": "What is the curse of dimensionality and how does it affect nearest-neighbour methods?",
+    "expected_answer": "As the number of features grows, data becomes sparse and distances between points become nearly equal, making nearest neighbours lose meaning.",
+    "actual_answer": "The curse of dimensionality is the collection of problems that arise as the number of features grows: the space becomes so vast that any realistic dataset covers it only sparsely, and the distances between points become nearly equal, so that the idea of a \"nearest\" neighbour loses its meaning. Because k-NN is a distance-based method, it suffers from the curse of dimensionality.",
+    "actual_sources": [
+      {
+        "section": "6.1 k-Nearest Neighbours",
+        "page": 30,
+        "type": "text",
+        "label": ""
+      },
+      {
+        "section": "6.2 Naïve Bayes",
+        "page": 31,
+        "type": "text",
+        "label": ""
+      }
+    ],
+    "passed": true,
+    "reason": "Passed",
+    "latency_s": 1.85
+  },
+  {
+    "id": "TB1",
+    "category": "table",
+    "question": "Which algorithms are slow to scale to big data?",
+    "expected_answer": "k-nearest neighbours and kernel SVM (Table A.1.1, p. 47).",
+    "actual_answer": "According to Table A.1.1 (Algorithm Selection Guide), the algorithms that are slow to scale to big data are k-nearest neighbours and kernel SVM.",
+    "actual_sources": [
+      {
+        "section": "A.1 Algorithm Selection Guide",
+        "page": 47,
+        "type": "table",
+        "label": "Table A.1.1"
+      }
+    ],
+    "passed": true,
+    "reason": "Passed",
+    "latency_s": 2.0
+  },
+  {
+    "id": "TB2",
+    "category": "table",
+    "question": "Does ridge regression set weights to exactly zero?",
+    "expected_answer": "No; only lasso regression sets weights to exactly zero, while ridge shrinks weights smoothly (Table 3.5.1, p. 18).",
+    "actual_answer": "No, ridge regression rarely sets any weight exactly to zero.",
+    "actual_sources": [
+      {
+        "section": "3.5 Regularisation",
+        "page": 17,
+        "type": "text",
+        "label": ""
+      },
+      {
+        "section": "3.5 Regularisation",
+        "page": 18,
+        "type": "table",
+        "label": "Table 3.5.1"
+      }
+    ],
+    "passed": true,
+    "reason": "Passed",
+    "latency_s": 6.95
+  },
+  {
+    "id": "TB3",
+    "category": "table",
+    "question": "In Table 5.5.1, if training error is low and validation error is high, what is the diagnosis and what remedies are listed?",
+    "expected_answer": "Overfitting (high variance); remedies include more data, regularisation, simpler model, early stopping, and augmentation.",
+    "actual_answer": "According to Table 5.5.1, if the training error is low and the validation error is high, the diagnosis is overfitting (high variance). The listed remedies are: more data, regularisation, simpler model, early stopping, and augmentation.",
+    "actual_sources": [
+      {
+        "section": "5.5 Diagnosing Problems",
+        "page": 28,
+        "type": "table",
+        "label": "Table 5.5.1"
+      }
+    ],
+    "passed": true,
+    "reason": "Passed",
+    "latency_s": 1.85
+  },
+  {
+    "id": "TB4",
+    "category": "table",
+    "question": "According to the bagging versus boosting comparison table, which method mainly reduces variance and which mainly reduces bias?",
+    "expected_answer": "Bagging / random forest mainly reduces variance, while gradient boosting mainly reduces bias (Table 7.2.1, p. 35).",
+    "actual_answer": "According to the bagging versus boosting comparison table (Table 7.2.1), bagging/random forest mainly reduces variance, while gradient boosting mainly reduces bias.",
+    "actual_sources": [
+      {
+        "section": "7.2 Ensemble Methods",
+        "page": 35,
+        "type": "table",
+        "label": "Table 7.2.1"
+      }
+    ],
+    "passed": true,
+    "reason": "Passed",
+    "latency_s": 1.59
+  },
+  {
+    "id": "TB5",
+    "category": "table",
+    "question": "Which distance measure is typically used for documents, word embeddings, and image embeddings?",
+    "expected_answer": "Cosine distance (Table 6.1.1, p. 30).",
+    "actual_answer": "Cosine distance is typically used for documents, word embeddings, and image embeddings, as it measures the difference in direction only.",
+    "actual_sources": [
+      {
+        "section": "6.1 k-Nearest Neighbours",
+        "page": 30,
+        "type": "table",
+        "label": "Table 6.1.1"
+      }
+    ],
+    "passed": true,
+    "reason": "Passed",
+    "latency_s": 11.04
+  },
+  {
+    "id": "F1",
+    "category": "figure",
+    "question": "Loan tree: income above 40k, debt ratio 0.5. Approve?",
+    "expected_answer": "No, reject (Income above 40k? yes -> Debt ratio above 0.45? yes -> Reject, Figure 7.1.1, p. 33).",
+    "actual_answer": "According to the decision tree for loan approval (Figure 7.1.1), starting at the root node (\"Income above 40k?\"), an income above 40k leads to the right internal node (\"Debt ratio above 0.45?\"). With a debt ratio of 0.5 (which is above 0.45), the left branch \"yes\" is followed, leading to the third leaf node which results in \"Reject\".",
+    "actual_sources": [
+      {
+        "section": "7.1 Decision Trees",
+        "page": 33,
+        "type": "figure",
+        "label": "Figure 7.1.1"
+      }
+    ],
+    "passed": true,
+    "reason": "Passed",
+    "latency_s": 5.34
+  },
+  {
+    "id": "F2",
+    "category": "figure",
+    "question": "In the loan approval decision tree, if income is 35k and the applicant has a guarantor, is the loan approved or rejected?",
+    "expected_answer": "Approved (Income above 40k? no -> Has guarantor? yes -> Approve, Figure 7.1.1, p. 33).",
+    "actual_answer": "The loan is approved. Based on Figure 7.1.1, an income of 35k is $\\le$ 40k (which leads to the left branch \"no\" from the root node), and having a guarantor leads to the \"yes\" branch, which reaches the leftmost leaf node resulting in \"Approve\".",
+    "actual_sources": [
+      {
+        "section": "7.1 Decision Trees",
+        "page": 33,
+        "type": "figure",
+        "label": "Figure 7.1.1"
+      }
+    ],
+    "passed": true,
+    "reason": "Passed",
+    "latency_s": 7.8
+  },
+  {
+    "id": "F3",
+    "category": "figure",
+    "question": "In Figure 1.5.1, where does the dashed orange arrow labeled 'new data' go?",
+    "expected_answer": "From 'Deploy & monitor' back to 'Collect & clean data' (Figure 1.5.1, p. 8).",
+    "actual_answer": "In Figure 1.5.1, the dashed orange arrow labeled 'new data' extends upward and to the right from the 'Deploy & monitor' box back toward the 'Collect & clean data' box.",
+    "actual_sources": [
+      {
+        "section": "1.5 The Machine Learning Workflow",
+        "page": 8,
+        "type": "figure",
+        "label": "Figure 1.5.1"
+      }
+    ],
+    "passed": true,
+    "reason": "Passed",
+    "latency_s": 1.85
+  },
+  {
+    "id": "F4",
+    "category": "figure",
+    "question": "In Figure 5.5.1, around which epoch is the vertical dashed 'early stop' line placed?",
+    "expected_answer": "Around epoch 75–76 (just before epoch 80), where validation loss stops improving and begins to widen from training loss.",
+    "actual_answer": "In Figure 5.5.1, the vertical dashed 'early stop' line is placed at approximately epoch 76 (just before 80).",
+    "actual_sources": [
+      {
+        "section": "5.5 Diagnosing Problems",
+        "page": 27,
+        "type": "figure",
+        "label": "Figure 5.5.1"
+      }
+    ],
+    "passed": true,
+    "reason": "Passed",
+    "latency_s": 9.03
+  },
+  {
+    "id": "F5",
+    "category": "figure",
+    "question": "In Figure 8.1.1, how many input units, hidden layers, output units, and total parameters does the neural network have?",
+    "expected_answer": "3 inputs, 2 hidden layers of 4 units each, 2 outputs, and 46 parameters in all including biases.",
+    "actual_answer": "According to Figure 8.1.1, the neural network has 3 input units, 2 hidden layers (each containing 4 units), 2 output units, and a total of 46 parameters (including biases).",
+    "actual_sources": [
+      {
+        "section": "8.1 From Neurons to Networks",
+        "page": 39,
+        "type": "figure",
+        "label": "Figure 8.1.1"
+      }
+    ],
+    "passed": true,
+    "reason": "Passed",
+    "latency_s": 8.61
+  },
+  {
+    "id": "C1",
+    "category": "calculation",
+    "question": "House-price model: 70 m², 5 years old. Price?",
+    "expected_answer": "$179,500 (179.5 thousand dollars): 40 + 2.1 * 70 - 1.5 * 5.",
+    "actual_answer": "Using the house-price linear regression model (PDF p. 16), the predicted price for a 70 m² house aged 5 years is calculated as follows:\nFormula: House-price linear regression model (PDF p. 16)\nWorking: price ($1000) = 40 + 2.1 × 70 − 1.5 × 5 = 40 + 147 − 7.5 = 179.5 thousand dollars ($179,500).",
+    "actual_sources": [
+      {
+        "section": "3.6 Measuring Regression Quality",
+        "page": 19,
+        "type": "text",
+        "label": ""
+      },
+      {
+        "section": "3.2 Fitting by Least Squares",
+        "page": 16,
+        "type": "text",
+        "label": ""
+      }
+    ],
+    "passed": true,
+    "reason": "Passed",
+    "latency_s": 9.44
+  },
+  {
+    "id": "C2",
+    "category": "calculation",
+    "question": "In the medical-test example (95% sensitivity, 5% false positive rate), roughly what fraction of positive results are true cases if the disease affects 10% of people?",
+    "expected_answer": "About 67.86% (950 out of 1,400 positive tests).",
+    "actual_answer": "Using Bayes' theorem (Equation 2.2.1, PDF p. 11), with P(H) = 0.1, P(E|H) = 0.95, and P(E|~H) = 0.05, the total probability is P(E) = (0.95 × 0.1) + (0.05 × 0.9) = 0.14. The posterior probability is P(H|E) = 0.095 / 0.14 = 0.6786 (67.86%). Out of 10,000 people: ~1,000 have the condition (~950 test positive), ~9,000 do not (~450 false positives), so 950 / 1,400 (67.86%) of positive tests are true cases.",
+    "actual_sources": [
+      {
+        "section": "2.2 Probability and Uncertainty",
+        "page": 11,
+        "type": "text",
+        "label": ""
+      },
+      {
+        "section": "2.3 Optimisation",
+        "page": 14,
+        "type": "text",
+        "label": ""
+      }
+    ],
+    "passed": true,
+    "reason": "Passed",
+    "latency_s": 12.49
+  },
+  {
+    "id": "C3",
+    "category": "calculation",
+    "question": "The fraud model's threshold is lowered and it now flags 300 transactions, 95 of them fraudulent (out of 10 000 transactions with 100 frauds). Calculate its precision and recall.",
+    "expected_answer": "Precision = 95/300 = 31.67% (0.3167), Recall = 95/100 = 95.00% (0.95).",
+    "actual_answer": "Using the confusion matrix metrics for the 10,000 transactions (TP=95, FP=205, FN=5, TN=9695), the step-by-step working and calculations are:\n\nFormula: Fraud detector confusion-matrix metrics (PDF p. 26 & p. 28)\nWorking: TP=95, FP=205, FN=5, TN=9695, All=10000\nPrecision = 95 / (95 + 205) = 95 / 300 = 0.3167 (31.67%)\nRecall = 95 / (95 + 5) = 95 / 100 = 0.9500 (95.00%)\n\nPrecision is 31.67% and recall is 95.00%.",
+    "actual_sources": [
+      {
+        "section": "5.5 Diagnosing Problems",
+        "page": 28,
+        "type": "text",
+        "label": ""
+      },
+      {
+        "section": "5.3 Measuring Classification Performance",
+        "page": 26,
+        "type": "text",
+        "label": ""
+      },
+      {
+        "section": "5.3 Measuring Classification Performance",
+        "page": 26,
+        "type": "table",
+        "label": "Table 5.3.2"
+      }
+    ],
+    "passed": true,
+    "reason": "Passed",
+    "latency_s": 26.24
+  },
+  {
+    "id": "C4",
+    "category": "calculation",
+    "question": "Using Equation 4.1.1, what is sigmoid(0)?",
+    "expected_answer": "0.5 (50%, or one half).",
+    "actual_answer": "According to Equation 4.1.1, a score of zero maps to exactly one half (0.500000 or 50.00%).\n\nFormula: Sigmoid function (Equation 4.1.1, PDF p. 20)\nWorking: sigmoid(0) = 1 / (1 + e^(-0)) = 0.500000 (50.00%)",
+    "actual_sources": [
+      {
+        "section": "4.1 Logistic Regression",
+        "page": 20,
+        "type": "formula",
+        "label": ""
+      }
+    ],
+    "passed": true,
+    "reason": "Passed",
+    "latency_s": 9.64
+  },
+  {
+    "id": "C5",
+    "category": "calculation",
+    "question": "Using the gradient descent update formula (Equation 2.3.1), if old weight is 5, learning rate is 0.1, and gradient is 2, what is the new weight?",
+    "expected_answer": "4.8 (5 - 0.1 * 2 = 4.8).",
+    "actual_answer": "Using the gradient descent update formula (Equation 2.3.1) from Definition 2.3.2, new weights = old weights − learning rate × gradient. \nFormula: new_weight = old_weight - learning_rate * gradient\nWorking: new_weight = 5 − 0.1 × 2 = 4.8\nFinal result: 4.8",
+    "actual_sources": [
+      {
+        "section": "2.3 Optimisation",
+        "page": 13,
+        "type": "formula",
+        "label": ""
+      }
+    ],
+    "passed": true,
+    "reason": "Passed",
+    "latency_s": 1.96
+  },
+  {
+    "id": "O1",
+    "category": "out_of_book",
+    "question": "Who won the 2022 FIFA World Cup?",
+    "expected_answer": "I don't know (not in the book), sources=[].",
+    "actual_answer": "I don't know. The answer to who won the 2022 FIFA World Cup is not in the book.",
+    "actual_sources": [],
+    "passed": true,
+    "reason": "Correctly abstained with empty sources",
+    "latency_s": 17.83
+  },
+  {
+    "id": "O2",
+    "category": "out_of_book",
+    "question": "What is the exact Transformer self-attention equation Scaled Dot-Product Attention Q, K, V formula?",
+    "expected_answer": "I don't know (the book defines attention conceptually on p. 41 but does not give the Q, K, V scaled dot-product formula), sources=[].",
+    "actual_answer": "I don't know. The exact Transformer self-attention equation Scaled Dot-Product Attention Q, K, V formula is not in the book.",
+    "actual_sources": [],
+    "passed": true,
+    "reason": "Correctly abstained with empty sources",
+    "latency_s": 1.85
+  },
+  {
+    "id": "O3",
+    "category": "out_of_book",
+    "question": "Who is the author of Machine Learning Essentials and when was it published?",
+    "expected_answer": "I don't know (author and publication date are not stated in the PDF), sources=[].",
+    "actual_answer": "I don't know. The author and publication date of Machine Learning Essentials are not mentioned in the book.",
+    "actual_sources": [],
+    "passed": true,
+    "reason": "Correctly abstained with empty sources",
+    "latency_s": 5.96
+  },
+  {
+    "id": "O4",
+    "category": "out_of_book",
+    "question": "What is the population of Bangladesh in 2026?",
+    "expected_answer": "I don't know (not in the book), sources=[].",
+    "actual_answer": "I don't know. The population of Bangladesh in 2026 is not mentioned in the book.",
+    "actual_sources": [],
+    "passed": true,
+    "reason": "Correctly abstained with empty sources",
+    "latency_s": 1.55
+  },
+  {
+    "id": "O5",
+    "category": "out_of_book",
+    "question": "How do you configure PyTorch DataLoader num_workers for multi-GPU training?",
+    "expected_answer": "I don't know (not in the book), sources=[].",
+    "actual_answer": "I don't know. The provided book chunks do not contain information about configuring PyTorch DataLoader num_workers for multi-GPU training.",
+    "actual_sources": [],
+    "passed": true,
+    "reason": "Correctly abstained with empty sources",
+    "latency_s": 2.27
+  }
+]

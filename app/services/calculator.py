@@ -288,16 +288,24 @@ def try_calculate(
             if len(pcts) == 1:
                 prior = pcts[0] / 100.0
             elif len(pcts) >= 2:
-                # Look for explicit prevalence/affects vs sensitivity/false positive
-                m_aff = re.search(r"(?:affects|prevalence|prior)[^\d]*(\d+(?:\.\d+)?)\s*%", q_low)
-                m_sens = re.search(r"(?:detects|sensitivity|true positive)[^\d]*(\d+(?:\.\d+)?)\s*%", q_low)
-                m_fpr = re.search(r"(?:wrongly|false positive|false alarm)[^\d]*(\d+(?:\.\d+)?)\s*%", q_low)
-                if m_aff:
-                    prior = float(m_aff.group(1)) / 100.0
-                if m_sens:
-                    sens = float(m_sens.group(1)) / 100.0
-                if m_fpr:
-                    fpr = float(m_fpr.group(1)) / 100.0
+                def _match_pct(label_pat: str) -> float | None:
+                    before = re.search(rf"(\d+(?:\.\d+)?)\s*%\s*(?:of\s+)?{label_pat}", q_low)
+                    if before:
+                        return float(before.group(1)) / 100.0
+                    after = re.search(rf"{label_pat}[^\d%]*?(\d+(?:\.\d+)?)\s*%", q_low)
+                    if after:
+                        return float(after.group(1)) / 100.0
+                    return None
+
+                p_aff = _match_pct(r"(?:affects|prevalence|prior|of\s+people)")
+                p_sens = _match_pct(r"(?:detects|sensitivity|true\s+positive(?:\s+rate)?)")
+                p_fpr = _match_pct(r"(?:wrongly\s+signals?|false\s+positive(?:\s+rate)?|false\s+alarm(?:\s+rate)?)")
+                if p_aff is not None:
+                    prior = p_aff
+                if p_sens is not None:
+                    sens = p_sens
+                if p_fpr is not None:
+                    fpr = p_fpr
             if prior is not None:
                 return compute_bayes_posterior(prior=prior, sensitivity=sens, false_positive_rate=fpr)
 

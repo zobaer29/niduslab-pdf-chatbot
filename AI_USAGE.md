@@ -24,7 +24,7 @@ This document honestly describes how I built `niduslab-pdf-chatbot`, what I wrot
 - **Mostly Written / Refactored with AI Assistance (Antigravity)**:
   - Scaffolded initial directory/file placeholders and Docker configuration (`Dockerfile`, `.dockerignore`, `docker-compose.yml`).
   - Refactored edge-case logic in `table_extractor.py` (PyMuPDF `find_tables()` + bounding-box caption/section matching), `figure_analyzer.py` (cropped figure PNGs + Gemini Vision fallback/caching), `chunker.py` (PDF layout/callout box boundaries), and `embeddings.py` / `retriever.py` (Free Tier `429` retry handling + full-corpus hybrid scoring).
-  - Implemented `calculator.py`, `answer_generator.py`, FastAPI endpoints (`schemas.py`, `routes.py`, `main.py`), and drafted `README.md`, `ARCHITECTURE.md`, `requirements.txt`, `.env.example`, and `AI_USAGE.md` under my review.
+  - Implemented and refactored `table_extractor.py`, `figure_analyzer.py`, `chunker.py`, `embeddings.py`, `retriever.py`, `calculator.py`, `answer_generator.py`, FastAPI layer (`schemas.py`, `routes.py`, `main.py`), `scripts/inspect_pdf.py`, and test suite (`tests/`), and drafted `README.md`, `ARCHITECTURE.md`, `TEST_REPORT.md`, `requirements.txt`, `.env.example`, and `AI_USAGE.md` under my review.
 
 ---
 

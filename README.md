@@ -30,15 +30,15 @@ niduslab-pdf-chatbot/
 │       ├── retriever.py            # Implemented
 │       ├── calculator.py           # Implemented
 │       └── answer_generator.py     # Implemented
-├── scripts/inspect_pdf.py
-├── tests/
+├── scripts/inspect_pdf.py          # Implemented
+├── tests/                          # Implemented (unit, API & 25-question eval)
 ├── Dockerfile
 ├── .dockerignore
 ├── docker-compose.yml
 ├── .env.example
 ├── requirements.txt
 ├── ARCHITECTURE.md
-├── TEST_REPORT.md
+├── TEST_REPORT.md                  # Implemented
 └── AI_USAGE.md
 ```
 
@@ -111,6 +111,12 @@ docker run --rm -p 8000:8000 --env-file .env niduslab-pdf-chatbot
 # or: docker compose up --build
 ```
 
+### 6. Run tests & 25-question evaluation
+```bash
+pytest -v
+python tests/run_evaluation.py
+```
+
 Expected endpoint contract:
 - `POST /ask`
   - Request: `{"question": "Which algorithms are slow to scale to big data?"}`
@@ -171,6 +177,9 @@ Expected endpoint contract:
   - `embeddings.py` & `retriever.py` -> builds the `3072`-dim `gemini-embedding-001` FAISS index (`data/vector_store/`) and retrieves the right sources across text, table, figure, and formula queries.
   - `calculator.py` & `answer_generator.py` -> executes book formulas in Python and generates grounded answers with citations (or `"I don't know"` + `sources: []` when out of scope).
   - `main.py`, `routes.py`, `schemas.py` -> exposes `GET /health` and `POST /ask` via FastAPI with Pydantic validation (`422`) and structured error handling (`503`/`502`).
+  - `scripts/inspect_pdf.py` -> inspects source PDF pages, tables, figures, formulas, and extracted artifacts.
+  - `tests/` & `TEST_REPORT.md` -> `4/4` `pytest` unit/API checks passing and `25/25` (`100%`) post-fix evaluation across text, tables, figures, calculations, and out-of-book queries (`21/25` on initial run before fixing 3 documented issues).
   - `Dockerfile`, `.dockerignore`, `docker-compose.yml` -> containerized deployment verified live on port `8000`.
-- **Not yet implemented**:
-  - Evaluation suite (`tests/` with 20+ questions) and `TEST_REPORT.md`.
+- **Known limitations**:
+  - Live query answering depends on external Gemini API availability (`503` spikes can increase latency due to fallback retries).
+  - `calculator.py` handles the textbook's explicit formulas and models; arbitrary open-ended word problems not matching a book formula fall back to LLM reasoning over retrieved chunks.

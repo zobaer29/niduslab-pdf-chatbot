@@ -122,7 +122,7 @@ class AnswerGenerator:
 
         last_exc: Exception | None = None
         for model_name in candidate_models:
-            for attempt in range(2):
+            for attempt in range(3):
                 try:
                     response = self.client.models.generate_content(
                         model=model_name,
@@ -138,8 +138,8 @@ class AnswerGenerator:
                     raise RuntimeError(f"Invalid JSON from {model_name}: {response.text}")
                 except Exception as exc:
                     last_exc = exc
-                    if attempt == 0:
-                        time.sleep(1.5)
+                    if attempt < 2:
+                        time.sleep(2.5 * (attempt + 1))
         raise RuntimeError(f"LLM generation failed across models {candidate_models}: {last_exc}")
 
     def answer_question(
@@ -180,13 +180,15 @@ class AnswerGenerator:
             "Rules:\n"
             "1. Answer ONLY using the provided BOOK CONTEXT CHUNKS and any VERIFIED PYTHON CALCULATION.\n"
             "2. Do NOT use external/general knowledge or guess any unstated facts.\n"
-            "3. If the answer is NOT present in the chunks, set \"found\": false, \"used_chunk_ids\": [], "
+            "3. If a chunk shows an exercise question matching the user's query, still answer the question "
+            "using the definitions, explanations, tables, or figures present in the other retrieved chunks.\n"
+            "4. If the answer is NOT present across any of the chunks, set \"found\": false, \"used_chunk_ids\": [], "
             "and write an answer starting with \"I don't know.\" stating it is not in the book.\n"
-            "4. If the user's question contains a false assumption contradicted by the chunks, clearly state "
+            "5. If the user's question contains a false assumption contradicted by the chunks, clearly state "
             "what the book actually says, set \"found\": true, and cite the relevant chunk IDs.\n"
-            "5. If a VERIFIED PYTHON CALCULATION is provided, include the exact formula, step-by-step working, "
+            "6. If a VERIFIED PYTHON CALCULATION is provided, include the exact formula, step-by-step working, "
             "and final result in the answer.\n"
-            "6. Return ONLY a JSON object with keys:\n"
+            "7. Return ONLY a JSON object with keys:\n"
             '   {"found": true/false, "answer": "string", "used_chunk_ids": ["chk_..."]}\n\n'
             f"QUESTION:\n{clean_q}\n"
             f"{calc_block}\n"
